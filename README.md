@@ -51,8 +51,8 @@ All contributors and evaluators need:
 
 1. **Clone the repository**
    ```powershell
-   git clone [https://github.com/](https://github.com/)<your-org-or-username>/deltavoid-nexscholar.git
-   cd deltavoid-nexscholar
+   git clone https://github.com/JunLerLee/DeltaVoid-NexScholar.git
+   cd DeltaVoid-NexScholar
    ```
 
 2. **Trust the local HTTPS development certificate (required once per machine for gateway-to-app webhooks)**
