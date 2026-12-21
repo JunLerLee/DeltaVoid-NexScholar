@@ -127,10 +127,10 @@ This repository is linked to our Jira Scrum board (`DV`) via **GitHub for Jira**
 | Member | Role & Ownership Domain |
 | :--- | :--- |
 | **Lee Jun Ler** | Team Leader — Architecture, 3NF Schema & EF Migrations, Payment Gateway, HMAC Webhooks, `BackgroundService`, PR Reviews |
-| `<Member 2 Name>` | Identity, 4-Role RBAC & Ownership Filters, Admin Management, Organiser Event CRUD & Cancellation |
-| `<Member 3 Name>` | Responsive UI Layout, Event Catalog, Free/Paid Registration, Live Queue & Self-Refund UI, In-App Notifications |
-| `<Member 4 Name>` | QR Code Generation & Idempotent Scanner, Trainer Materials, Anonymized Feedback, PDF Certificates & Public Verification |
-| `<Member 5 Name>` | Admin/Organiser Financial Dashboards, 1-Click Demo Seeder, Alpha/UAT Testing, Documentation & Video Packaging |
+| **Hong Jia Bao** | Identity, 4-Role RBAC & Ownership Filters, Admin Management, Organiser Event CRUD & Cancellation |
+| **Chew Jie Sheng** | Responsive UI Layout, Event Catalog, Free/Paid Registration, Live Queue & Self-Refund UI, In-App Notifications |
+| **Lee Pei Yuan** | QR Code Generation & Idempotent Scanner, Trainer Materials, Anonymized Feedback, PDF Certificates & Public Verification |
+| **Chin Wei Yao** | Admin/Organiser Financial Dashboards, 1-Click Demo Seeder, Alpha/UAT Testing, Documentation & Video Packaging |
 
 ---
 
