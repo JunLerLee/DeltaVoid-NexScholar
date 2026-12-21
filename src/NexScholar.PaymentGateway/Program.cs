@@ -1,4 +1,10 @@
+using Microsoft.EntityFrameworkCore;
+using NexScholar.PaymentGateway.Data;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<GatewayDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
