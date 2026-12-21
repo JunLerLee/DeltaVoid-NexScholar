@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NexScholar.PaymentGateway/NexScholar.PaymentGateway.csproj" />
+    <Project Path="src/NexScholar.Web/NexScholar.Web.csproj" />
+  </Folder>
+</Solution>
