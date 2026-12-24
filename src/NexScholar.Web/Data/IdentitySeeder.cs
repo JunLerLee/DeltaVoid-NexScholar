@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Identity;
 using NexScholar.Web.Models;
+using NexScholar.Web.Security;
 
 namespace NexScholar.Web.Data;
 
@@ -21,11 +22,11 @@ public static class IdentitySeeder
 
         // Define the four supported user roles.
         string[] roles =
-        {
-            "Administrator",
-            "Organiser",
-            "Trainer",
-            "Participant"
+         {
+            AppRoles.Administrator,
+            AppRoles.Organiser,
+            AppRoles.Trainer,
+            AppRoles.Participant
         };
 
         foreach (var role in roles)
@@ -65,29 +66,29 @@ public static class IdentitySeeder
             {
                 FullName = "Demo Administrator",
                 Email = "admin@nexscholar.com",
-                Role = "Administrator"
+                Role = AppRoles.Administrator
             },
             new
             {
                 FullName = "Demo Organiser",
                 Email = "organiser@nexscholar.com",
-                Role = "Organiser"
+                Role = AppRoles.Organiser
             },
             new
             {
                 FullName = "Demo Trainer",
                 Email = "trainer@nexscholar.com",
-                Role = "Trainer"
+                Role = AppRoles.Trainer
             },
             new
             {
                 FullName = "Demo Participant",
                 Email = "participant@nexscholar.com",
-                Role = "Participant"
+                Role = AppRoles.Participant
             }
         };
 
-        
+
 
         foreach (var demo in demoUsers)
         {

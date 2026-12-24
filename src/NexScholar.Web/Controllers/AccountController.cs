@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using NexScholar.Web.Models;
 using NexScholar.Web.Models.ViewModels;
 using NexScholar.Web.Data;
+using NexScholar.Web.Security;
 
 namespace NexScholar.Web.Controllers;
 
@@ -72,6 +73,17 @@ public class AccountController : Controller
         ModelState.AddModelError(string.Empty, "Login failed. Please check your credentials or try again later.");
 
         return View(model);
+    }
+
+    // Displays an access denied page when a user lacks the required permissions.
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult AccessDenied()
+    {
+        // Return HTTP 403 to indicate that access is forbidden.
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+
+        return View();
     }
 
     // Displays the participant registration page to unauthenticated users.
@@ -143,7 +155,7 @@ public class AccountController : Controller
         }
 
         // Assign the Participant role to the new account.
-        var roleResult = await _userManager.AddToRoleAsync(user, "Participant");
+        var roleResult = await _userManager.AddToRoleAsync(user, AppRoles.Participant);
 
         // Cancel registration if role assignment fails.
         if (!roleResult.Succeeded)
