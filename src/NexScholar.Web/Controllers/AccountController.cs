@@ -3,19 +3,23 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NexScholar.Web.Models;
 using NexScholar.Web.Models.ViewModels;
+using NexScholar.Web.Data;
 
 namespace NexScholar.Web.Controllers;
 
-// Manages user authentication, including login and logout.
+// Manages user authentication, including registration, login and logout.
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly AppDbContext _context;
 
-    // Initializes the controller with the ASP.NET Core and Identity SignInManager service.
-    public AccountController(
-        SignInManager<ApplicationUser> signInManager)
+    // Initializes the controller with the services required for user authentication and registration.
+    public AccountController(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager, AppDbContext context)
     {
         _signInManager = signInManager;
+        _userManager = userManager;
+        _context = context;
     }
 
     // Displays the login page and preserves the original URL requested by the user before authentication.
@@ -49,18 +53,13 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Authenticate the user using ASP.NET Core Identity. Enable account lockout after repeated failed attempts.
-        var result = await _signInManager.PasswordSignInAsync(
-            model.Email.Trim(),
-            model.Password,
-            model.RememberMe,
-            lockoutOnFailure: true);
+        // Authenticate the user and enable account lockout after repeated failed login attempts.
+        var result = await _signInManager.PasswordSignInAsync(model.Email.Trim(), model.Password, model.RememberMe, lockoutOnFailure: true);
 
         if (result.Succeeded)
         {
             // Redirect only to a valid local application URL to prevent open redirect attacks.
-            if (!string.IsNullOrWhiteSpace(model.ReturnUrl)
-                && Url.IsLocalUrl(model.ReturnUrl))
+            if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             {
                 return LocalRedirect(model.ReturnUrl);
             }
@@ -70,11 +69,108 @@ public class AccountController : Controller
         }
 
         // Display a generic error without exposing sensitive account information.
-        ModelState.AddModelError(
-            string.Empty,
-            "Login failed. Please check your credentials or try again later.");
+        ModelState.AddModelError(string.Empty, "Login failed. Please check your credentials or try again later.");
 
         return View(model);
+    }
+
+    // Displays the participant registration page to unauthenticated users.
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult Register()
+    {
+        // Redirect users who are already authenticated.
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        return View(new RegisterViewModel());
+    }
+
+    // Creates a new participant account, assigns the default Participant role and automatically signs in the user.
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(RegisterViewModel model)
+    {
+        // Prevent registration while already authenticated.
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Validate the submitted registration form.
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        // Initialize the new participant account.
+        var user = new ApplicationUser
+        {
+            FullName = model.FullName.Trim(),
+            UserName = model.Email.Trim(),
+            Email = model.Email.Trim(),
+            EmailConfirmed = false,
+            LockoutEnabled = true
+        };
+
+        // Start a transaction for account creation and role assignment.
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        // Create the user and securely hash the password.
+        var createResult = await _userManager.CreateAsync(user, model.Password);
+
+        // Handle failed account creation.
+        if (!createResult.Succeeded)
+        {
+            await transaction.RollbackAsync();
+
+            foreach (var error in createResult.Errors)
+            {
+                if (error.Code == "DuplicateUserName" || error.Code == "DuplicateEmail")
+                {
+                    ModelState.AddModelError(string.Empty, "Unable to register using this email address.");
+                }
+                else
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
+            return View(model);
+        }
+
+        // Assign the Participant role to the new account.
+        var roleResult = await _userManager.AddToRoleAsync(user, "Participant");
+
+        // Cancel registration if role assignment fails.
+        if (!roleResult.Succeeded)
+        {
+            await transaction.RollbackAsync();
+
+            ModelState.AddModelError(string.Empty, "Registration could not be completed. Please try again later.");
+
+            return View(model);
+        }
+
+        // Commit successful account creation and role assignment.
+        await transaction.CommitAsync();
+
+        // Automatically authenticate the newly registered participant.
+        var signInResult = await _signInManager.PasswordSignInAsync(user, model.Password, isPersistent: false, lockoutOnFailure: false);
+
+        // Display a success message and redirect to the home page after successful authentication.
+        if (signInResult.Succeeded)
+        {
+            TempData["RegistrationSuccess"] = "Registration successful. Welcome to NexScholar!";
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Redirect to the login page if automatic authentication is unsuccessful.
+        TempData["RegistrationSuccess"] = "Registration successful. Please log in to continue.";
+        return RedirectToAction(nameof(Login));
     }
 
     // Signs out the authenticated user and redirects them to the home page.
