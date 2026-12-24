@@ -2,6 +2,12 @@
     ViewData["Title"] = "Home Page";
 }
 
+@* Display a success message after participant registration. *@
+@if (TempData["RegistrationSuccess"] is string message)
+{
+    <div class="alert alert-success" role="alert">@message</div>
+}
+
 <div class="text-center">
     <h1 class="display-4">Welcome</h1>
     <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
