@@ -137,6 +137,13 @@ public class AccountController : Controller
             return View(model);
         }
 
+        // Prevent public registration using reserved demo email addresses.
+        if (DemoAccounts.IsReservedEmail(model.Email))
+        {
+            ModelState.AddModelError(nameof(model.Email), "This email address is reserved for a demo account.");
+            return View(model);
+        }
+
         // Initialize the new participant account.
         var user = new ApplicationUser
         {
