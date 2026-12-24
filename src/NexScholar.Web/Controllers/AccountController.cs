@@ -8,7 +8,7 @@ using NexScholar.Web.Security;
 
 namespace NexScholar.Web.Controllers;
 
-// Manages user authentication, including registration, login and logout.
+// Manages user authentication, registration, login, logout and access denied responses.
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
@@ -42,7 +42,7 @@ public class AccountController : Controller
         return View(model);
     }
 
-    // Validates the submitted login credentials and creates an authenticated session if they are correct.
+    // Validates submitted login credentials and displays error messages based on the account status.
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
@@ -69,8 +69,27 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        // Display a generic error without exposing sensitive account information.
-        ModelState.AddModelError(string.Empty, "Login failed. Please check your credentials or try again later.");
+        // Determine whether the account is temporarily locked or administratively deactivated.
+        if (result.IsLockedOut)
+        {
+            var user = await _userManager.FindByNameAsync(model.Email.Trim());
+
+            // Display a specific error for administratively deactivated accounts.
+            if (user?.LockoutEnd == DateTimeOffset.MaxValue)
+            {
+                ModelState.AddModelError(string.Empty, "Your account has been deactivated. Please contact the administrator.");
+            }
+            else
+            {
+                // Display a temporary lockout error after repeated failed login attempts.
+                ModelState.AddModelError(string.Empty, "Account temporarily locked. Please try again later.");
+            }
+        }
+        else
+        {
+            // Display the same error for incorrect credentials and nonexistent accounts.
+            ModelState.AddModelError(string.Empty, "Invalid email or password.");
+        }
 
         return View(model);
     }
@@ -177,11 +196,13 @@ public class AccountController : Controller
         if (signInResult.Succeeded)
         {
             TempData["RegistrationSuccess"] = "Registration successful. Welcome to NexScholar!";
+
             return RedirectToAction("Index", "Home");
         }
 
         // Redirect to the login page if automatic authentication is unsuccessful.
         TempData["RegistrationSuccess"] = "Registration successful. Please log in to continue.";
+
         return RedirectToAction(nameof(Login));
     }
 
