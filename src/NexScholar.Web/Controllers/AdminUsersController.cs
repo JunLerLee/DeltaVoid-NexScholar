@@ -81,8 +81,17 @@ public class AdminUsersController : Controller
             ModelState.AddModelError(nameof(model.Role), "Invalid role selected.");
         }
 
+        // Normalize and validate the email address before creating an account.
+        var email = model.Email?.Trim();
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            ModelState.AddModelError(nameof(model.Email), "Email address is required.");
+            return View(model);
+        }
+
         // Prevent reserved demo email addresses from being used.
-        if (IsDemoAccount(model.Email?.Trim()))
+        if (DemoAccounts.IsReservedEmail(email))
         {
             ModelState.AddModelError(nameof(model.Email), "This email address is reserved for a demo account.");
         }
@@ -106,8 +115,8 @@ public class AdminUsersController : Controller
         var user = new ApplicationUser
         {
             FullName = model.FullName.Trim(),
-            UserName = model.Email.Trim(),
-            Email = model.Email.Trim(),
+            UserName = email,
+            Email = email,
             EmailConfirmed = false,
             LockoutEnabled = true
         };
@@ -222,7 +231,7 @@ public class AdminUsersController : Controller
         var roleChanged = currentRoles.Count != 1 || !currentRoles.Contains(model.Role);
 
         // Preserve the expected roles of the fixed development demo accounts.
-        if (roleChanged && IsDemoAccount(user.Email))
+        if (roleChanged && DemoAccounts.IsReservedEmail(user.Email))
         {
             ModelState.AddModelError(nameof(model.Role), "The role of a demo account cannot be changed.");
         }
@@ -395,14 +404,6 @@ public class AdminUsersController : Controller
         return role is AppRoles.Administrator or AppRoles.Organiser or AppRoles.Trainer or AppRoles.Participant;
     }
 
-    // Identifies accounts that are managed by the development IdentitySeeder.
-    private static bool IsDemoAccount(string? email)
-    {
-        return email?.ToLowerInvariant() is "admin@nexscholar.com"
-            or "organiser@nexscholar.com"
-            or "trainer@nexscholar.com"
-            or "participant@nexscholar.com";
-    }
 
     // Determines whether an account has been administratively deactivated.
     private static bool IsDisabled(ApplicationUser user)
