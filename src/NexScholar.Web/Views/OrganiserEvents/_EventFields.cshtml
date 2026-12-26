@@ -1,0 +1,71 @@
+@model NexScholar.Web.Models.ViewModels.OrganiserEventFormViewModel
+
+@{
+    string LocalInputType(string fieldName)
+    {
+        var key = ViewData.TemplateInfo.GetFullHtmlFieldName(fieldName);
+        if (ViewData.ModelState.TryGetValue(key, out var entry)
+            && !string.IsNullOrEmpty(entry.AttemptedValue)
+            && !MalaysiaEventTime.TryParseLocalInput(entry.AttemptedValue, out _))
+        {
+            // The browser hides invalid datetime-local values, so redisplay them in a text field.
+            return "text";
+        }
+
+        return "datetime-local";
+    }
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label">Description (optional)</label>
+    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="VenueOrLink" class="form-label"></label>
+    <input asp-for="VenueOrLink" class="form-control" />
+    <span asp-validation-for="VenueOrLink" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="StartAtMyt" class="form-label"></label>
+        <input asp-for="StartAtMyt" asp-format="{0:yyyy-MM-ddTHH:mm:ss.fff}" type="@LocalInputType(nameof(Model.StartAtMyt))" step="any" class="form-control" />
+        <span asp-validation-for="StartAtMyt" class="text-danger"></span>
+    </div>
+
+    <div class="col-sm-6 mb-3">
+        <label asp-for="EndAtMyt" class="form-label"></label>
+        <input asp-for="EndAtMyt" asp-format="{0:yyyy-MM-ddTHH:mm:ss.fff}" type="@LocalInputType(nameof(Model.EndAtMyt))" step="any" class="form-control" />
+        <span asp-validation-for="EndAtMyt" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="RegistrationDeadlineMyt" class="form-label"></label>
+    <input asp-for="RegistrationDeadlineMyt" asp-format="{0:yyyy-MM-ddTHH:mm:ss.fff}" type="@LocalInputType(nameof(Model.RegistrationDeadlineMyt))" step="any" class="form-control" />
+    <span asp-validation-for="RegistrationDeadlineMyt" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Fee" class="form-label">Fee (@(ViewData["FeeCurrency"]))</label>
+        <input asp-for="Fee" type="number" min="0" step="0.01" class="form-control" />
+        <span asp-validation-for="Fee" class="text-danger"></span>
+    </div>
+
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Capacity" class="form-label"></label>
+        <input asp-for="Capacity" min="1" class="form-control" />
+        <span asp-validation-for="Capacity" class="text-danger"></span>
+    </div>
+</div>

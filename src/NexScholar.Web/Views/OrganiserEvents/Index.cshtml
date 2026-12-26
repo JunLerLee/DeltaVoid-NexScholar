@@ -1,0 +1,98 @@
+@using NexScholar.Web.Models.ViewModels
+@model OrganiserEventsIndexViewModel
+
+@{
+    ViewData["Title"] = "My Events";
+    var categories = new[]
+    {
+        (Category: OrganiserEventCategory.Active, Count: Model.ActiveCount),
+        (Category: OrganiserEventCategory.Completed, Count: Model.CompletedCount),
+        (Category: OrganiserEventCategory.Cancelled, Count: Model.CancelledCount)
+    };
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="h2 mb-0">My Events</h1>
+        <a asp-action="Create" class="btn btn-primary">Create Event</a>
+    </div>
+
+    @if (TempData["OrganiserEventSuccess"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">@successMessage</div>
+    }
+
+    <nav aria-label="Event categories" class="mb-3">
+        <ul class="nav nav-tabs">
+            @foreach (var item in categories)
+            {
+                var isCurrent = item.Category == Model.Category;
+                <li class="nav-item">
+                    <a asp-action="Index" asp-route-category="@item.Category"
+                       class="nav-link @(isCurrent ? "active" : null)" aria-current="@(isCurrent ? "page" : null)">
+                        @item.Category <span class="badge bg-secondary">@item.Count</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+
+    @if (Model.Events.Count == 0)
+    {
+        <p class="alert alert-info mb-0">You have no @Model.Category.ToString().ToLowerInvariant() events.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Starts (MYT, UTC+8)</th>
+                        <th scope="col">Trainer</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Events)
+                    {
+                        var eventItem = item.Event;
+                        <tr>
+                            <th scope="row">@eventItem.Title</th>
+                            <td>@MalaysiaEventTime.Format(eventItem.StartAtUtc)</td>
+                            <td>@(eventItem.Trainer?.FullName ?? "Unassigned")</td>
+                            <td><span class="badge bg-secondary">@eventItem.Status</span></td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@eventItem.EventId"
+                                   class="btn btn-sm btn-outline-primary"
+                                   aria-label="View details for @eventItem.Title">Details</a>
+                                @if (item.CanUpdateDraft)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@eventItem.EventId"
+                                       class="btn btn-sm btn-outline-secondary"
+                                       aria-label="Edit @eventItem.Title">Edit</a>
+                                    <a asp-action="AssignTrainer" asp-route-id="@eventItem.EventId"
+                                       class="btn btn-sm btn-outline-secondary"
+                                       aria-label="Assign trainer for @eventItem.Title">Assign Trainer</a>
+                                }
+                                @if (eventItem.Status == EventStatus.Draft)
+                                {
+                                    <a asp-action="Publish" asp-route-id="@eventItem.EventId"
+                                       class="btn btn-sm btn-outline-primary"
+                                       aria-label="Publish @eventItem.Title">Publish</a>
+                                }
+                                @if (Model.Category == OrganiserEventCategory.Active)
+                                {
+                                    <a asp-action="Cancel" asp-route-id="@eventItem.EventId"
+                                       class="btn btn-sm btn-outline-danger"
+                                       aria-label="Cancel @eventItem.Title">Cancel Event</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

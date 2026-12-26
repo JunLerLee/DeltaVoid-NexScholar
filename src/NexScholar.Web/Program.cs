@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NexScholar.Web.Data;
 using NexScholar.Web.Models;
+using NexScholar.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +31,7 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<NexScholar.Web.Services.IDemoSeeder, NexScholar.Web.Services.DemoSeeder>();
+builder.Services.AddHostedService<EventStatusBackgroundService>();
 
 var app = builder.Build();
 
