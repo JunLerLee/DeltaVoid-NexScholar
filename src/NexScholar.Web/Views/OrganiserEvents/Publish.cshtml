@@ -1,0 +1,67 @@
+@model NexScholar.Web.Models.ViewModels.OrganiserEventPublishViewModel
+
+@{
+    ViewData["Title"] = "Publish Event";
+    var eventItem = Model.Event;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-4">Publish Event</h1>
+
+                    <dl class="row mb-3">
+                        <dt class="col-sm-5">Event</dt>
+                        <dd class="col-sm-7 text-break">@eventItem.Title</dd>
+                        <dt class="col-sm-5">Trainer</dt>
+                        <dd class="col-sm-7 text-break">@(eventItem.Trainer?.FullName ?? "Unassigned")</dd>
+                        <dt class="col-sm-5">Fee</dt>
+                        <dd class="col-sm-7">@eventItem.Currency @eventItem.Fee.ToString("N2")</dd>
+                        <dt class="col-sm-5">Capacity</dt>
+                        <dd class="col-sm-7">@eventItem.Capacity</dd>
+                        <dt class="col-sm-5">Starts (MYT, UTC+8)</dt>
+                        <dd class="col-sm-7">@MalaysiaEventTime.Format(eventItem.StartAtUtc)</dd>
+                        <dt class="col-sm-5">Ends (MYT, UTC+8)</dt>
+                        <dd class="col-sm-7">@MalaysiaEventTime.Format(eventItem.EndAtUtc)</dd>
+                        <dt class="col-sm-5">Registration deadline (MYT, UTC+8)</dt>
+                        <dd class="col-sm-7">@MalaysiaEventTime.Format(eventItem.RegistrationDeadlineUtc)</dd>
+                    </dl>
+
+                    <p>Under the current policy, editing and trainer assignment become unavailable after publishing.</p>
+                    <p class="text-muted">Pending team confirmation, the start and registration deadline must be in the future, the deadline must be before the start, and the end must be after the start.</p>
+
+                    @if (Model.BlockingReasons.Count > 0)
+                    {
+                        <div class="alert alert-warning" role="status">
+                            <p class="mb-2">Resolve these issues before publishing.</p>
+                            <ul class="mb-0">
+                                @foreach (var reason in Model.BlockingReasons)
+                                {
+                                    <li>@reason</li>
+                                }
+                            </ul>
+                        </div>
+                        <a asp-action="Details" asp-route-id="@eventItem.EventId" class="btn btn-outline-secondary">Back to Event</a>
+                    }
+                    else
+                    {
+                        <form asp-action="Publish" asp-route-id="@eventItem.EventId" method="post">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <div class="form-check mb-3">
+                                <input asp-for="ConfirmPublish" class="form-check-input" />
+                                <label asp-for="ConfirmPublish" class="form-check-label">I confirm that I want to publish this event.</label>
+                                <span asp-validation-for="ConfirmPublish" class="d-block text-danger"></span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-primary">Publish Event</button>
+                                <a asp-action="Details" asp-route-id="@eventItem.EventId" class="btn btn-outline-secondary">Back to Event</a>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

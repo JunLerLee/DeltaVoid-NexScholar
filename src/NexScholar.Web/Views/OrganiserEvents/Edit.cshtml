@@ -1,0 +1,32 @@
+@model NexScholar.Web.Models.ViewModels.OrganiserEventEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Event";
+    ViewData["FeeCurrency"] = Model.Currency;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-3">Edit Event</h1>
+                    <p class="alert alert-info">Editing is temporarily limited to Draft events without bookings, pending team confirmation.</p>
+
+                    <form asp-action="Edit" asp-route-id="@Model.EventId" method="post">
+                        <partial name="_EventFields" />
+
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Back to My Events</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

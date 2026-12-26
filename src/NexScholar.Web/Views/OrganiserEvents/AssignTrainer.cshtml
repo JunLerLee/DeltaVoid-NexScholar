@@ -1,0 +1,45 @@
+@model NexScholar.Web.Models.ViewModels.OrganiserEventAssignTrainerViewModel
+
+@{
+    ViewData["Title"] = "Assign Trainer";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-3">Assign Trainer</h1>
+                    <dl class="row mb-3">
+                        <dt class="col-sm-4">Event</dt>
+                        <dd class="col-sm-8 text-break">@Model.EventTitle</dd>
+                        <dt class="col-sm-4">Current trainer</dt>
+                        <dd class="col-sm-8 text-break">@Model.CurrentTrainer</dd>
+                    </dl>
+
+                    <p class="alert alert-info">Trainer assignment is temporarily limited to Draft events without bookings, pending team confirmation.</p>
+
+                    <form asp-action="AssignTrainer" asp-route-id="@Model.EventId" method="post">
+                        <div class="mb-3">
+                            <label asp-for="TrainerId" class="form-label"></label>
+                            <select asp-for="TrainerId" asp-items="Model.TrainerOptions" class="form-select" aria-describedby="trainer-help">
+                                <option value="">Unassigned</option>
+                                @if (Model.UnavailableCurrentTrainerId is not null)
+                                {
+                                    <option value="@Model.UnavailableCurrentTrainerId" disabled>Current trainer unavailable</option>
+                                }
+                            </select>
+                            <p id="trainer-help" class="form-text mb-0">Select Unassigned to clear the trainer assignment.</p>
+                            <span asp-validation-for="TrainerId" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">Save Assignment</button>
+                            <a asp-action="Details" asp-route-id="@Model.EventId" class="btn btn-outline-secondary">Back to Event</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

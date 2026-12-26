@@ -1,0 +1,31 @@
+@model NexScholar.Web.Models.ViewModels.OrganiserEventCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Event";
+    ViewData["FeeCurrency"] = "MYR";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-4">Create Event</h1>
+
+                    <form asp-action="Create" method="post">
+                        <partial name="_EventFields" />
+
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="submit" class="btn btn-primary">Create Event</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Back to My Events</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

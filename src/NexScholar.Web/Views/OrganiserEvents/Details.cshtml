@@ -1,0 +1,68 @@
+@using NexScholar.Web.Models.ViewModels
+@model OrganiserEventDisplayViewModel
+
+@{
+    ViewData["Title"] = "Event Details";
+    var eventItem = Model.Event;
+    var category = eventItem.Status switch
+    {
+        EventStatus.Completed => OrganiserEventCategory.Completed,
+        EventStatus.Cancelled => OrganiserEventCategory.Cancelled,
+        _ => OrganiserEventCategory.Active
+    };
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <h1 class="h2 mb-0 text-break">@eventItem.Title</h1>
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.CanUpdateDraft)
+            {
+                <a asp-action="Edit" asp-route-id="@eventItem.EventId" class="btn btn-primary">Edit</a>
+                <a asp-action="AssignTrainer" asp-route-id="@eventItem.EventId" class="btn btn-outline-primary">Assign Trainer</a>
+            }
+            @if (eventItem.Status == EventStatus.Draft)
+            {
+                <a asp-action="Publish" asp-route-id="@eventItem.EventId" class="btn btn-outline-primary">Publish</a>
+            }
+            @if (category == OrganiserEventCategory.Active)
+            {
+                <a asp-action="Cancel" asp-route-id="@eventItem.EventId" class="btn btn-outline-danger">Cancel Event</a>
+            }
+            <a asp-action="Index" asp-route-category="@category" class="btn btn-outline-secondary">Back to My Events</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8"><span class="badge bg-secondary">@eventItem.Status</span></dd>
+
+                <dt class="col-sm-4">Trainer</dt>
+                <dd class="col-sm-8">@(eventItem.Trainer?.FullName ?? "Unassigned")</dd>
+
+                <dt class="col-sm-4">Starts (MYT, UTC+8)</dt>
+                <dd class="col-sm-8">@MalaysiaEventTime.Format(eventItem.StartAtUtc)</dd>
+
+                <dt class="col-sm-4">Ends (MYT, UTC+8)</dt>
+                <dd class="col-sm-8">@MalaysiaEventTime.Format(eventItem.EndAtUtc)</dd>
+
+                <dt class="col-sm-4">Registration deadline (MYT, UTC+8)</dt>
+                <dd class="col-sm-8">@MalaysiaEventTime.Format(eventItem.RegistrationDeadlineUtc)</dd>
+
+                <dt class="col-sm-4">Venue or link</dt>
+                <dd class="col-sm-8 text-break">@eventItem.VenueOrLink</dd>
+
+                <dt class="col-sm-4">Fee</dt>
+                <dd class="col-sm-8">@eventItem.Currency @eventItem.Fee.ToString("N2")</dd>
+
+                <dt class="col-sm-4">Capacity</dt>
+                <dd class="col-sm-8">@eventItem.Capacity</dd>
+
+                <dt class="col-sm-4">Description</dt>
+                <dd class="col-sm-8 text-break">@eventItem.Description</dd>
+            </dl>
+        </div>
+    </div>
+</div>
