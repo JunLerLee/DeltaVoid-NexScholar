@@ -29,6 +29,7 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 });
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<NexScholar.Web.Services.IDemoSeeder, NexScholar.Web.Services.DemoSeeder>();
 
 var app = builder.Build();
 

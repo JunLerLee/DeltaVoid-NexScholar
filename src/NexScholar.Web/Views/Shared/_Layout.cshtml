@@ -29,11 +29,27 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
-                        @* Display the user management link to administrators only. *@
                         @if (User.IsInRole(NexScholar.Web.Security.AppRoles.Administrator))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="AdminUsers" asp-action="Index">User Management</a>
+                                <a class="nav-link text-dark"
+                                   asp-controller="AdminDashboard"
+                                   asp-action="Index">Dashboard</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="AdminUsers"
+                                   asp-action="Index">User Management</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole(NexScholar.Web.Security.AppRoles.Organiser))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="OrganiserDashboard"
+                                   asp-action="Index">Dashboard</a>
                             </li>
                         }
                     </ul>
