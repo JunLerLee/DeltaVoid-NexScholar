@@ -1,0 +1,79 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container py-4">
+    <h1 class="fw-bold">Admin Dashboard</h1>
+    <p class="text-muted">
+        System-wide overview and financial performance
+    </p>
+
+    <div class="row g-3 mt-3">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted">Total Events</p>
+                    <h2>—</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted">Total Bookings</p>
+                    <h2>—</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted">Total Received</p>
+                    <h2>RM —</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted">Net Revenue</p>
+                    <h2>RM —</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h4>Demo Data Management</h4>
+            <p class="text-muted">
+                Generate demonstration data for system testing.
+            </p>
+
+            @if (TempData["DemoSeederMessage"] is string message)
+            {
+                <div class="alert alert-info">
+                    @message
+                </div>
+            }
+
+            @if (ViewBag.DemoSeederEnabled == true)
+            {
+                <form asp-controller="AdminDashboard"
+                      asp-action="SeedDemoData"
+                      method="post">
+
+                    <button type="submit" class="btn btn-primary">
+                        Seed Demo Data
+                    </button>
+
+                </form>
+            }
+        </div>
+    </div>
+</div>
